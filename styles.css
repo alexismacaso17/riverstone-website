@@ -356,14 +356,19 @@ html:has(body.bp) { background: var(--bg); }
 body.bp { background: transparent; }
 /* A touch more restraint on phones, especially around the denser mobile type. */
 @media (max-width: 640px) { .rs-site-topo { opacity: 0.15; } .rs-header::before { opacity: 0.15; } }
-/* Portrait phones/tablets are taller than they are wide, so the width-based
-   125% square left blank bands at the very top (under the nav) and bottom. Drive
-   the size from the viewport HEIGHT instead so the wallpaper fills edge to edge,
-   and re-anchor the header's matching crop (-12.5vh = the site-topo's top offset
-   when a 125vh-square image is centred in the viewport). */
+/* Portrait phones are taller than they are wide, so the width-based 125% square
+   left blank bands at the top (under the nav) and bottom. iOS Safari also
+   mishandles vh units in background-size on a fixed layer, so a vh-based size
+   stopped the wallpaper short above the hero. `cover` fills the fixed viewport
+   layer with no unit math at all — there is simply no way to leave a gap. The
+   nav bar then carries the very same wallpaper just by being translucent: the
+   one fixed layer shows straight through it, so the lines cannot break at the
+   bar's edge, and there is no second (misaligned) copy painted in the header. */
 @media (max-width: 860px) and (orientation: portrait) {
-  .rs-site-topo { background-size: auto 125vh; }
-  .rs-header::before { background-size: auto 125vh; background-position: center -12.5vh; }
+  .rs-site-topo { background-position: center center; background-size: cover; }
+  .rs-header::before { background-image: none; }
+  .rs-header { background: rgba(248, 241, 222, 0.6); }
+  .rs-header.is-scrolled { background: rgba(248, 241, 222, 0.82); }
 }
 @media (prefers-reduced-motion: reduce) { .rs-site-topo { animation: none; } }
 /* Contact: a hair quieter than the rest, as a gentle cream haze that dissolves
