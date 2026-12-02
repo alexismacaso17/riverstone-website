@@ -141,7 +141,15 @@ img { max-width: 100%; }
    (identical size/position/attachment as .rs-site-topo) so the contour lines
    run continuously across the header's edge instead of as a separate pattern. */
 .rs-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url("assets/topo-field.svg?t=2") center center / 125% auto no-repeat fixed; opacity: 0.15; }
+  background: url("assets/topo-field.svg?t=2") no-repeat;
+  /* Mobile-safe match to .rs-site-topo. iOS ignores background-attachment:fixed,
+     which made the bar's lines render at the wrong scale and break away from the
+     page's topo at the nav edge. Instead we reproduce the SAME viewport-centred
+     125vw-square crop using vw/vh lengths: the header sits at the viewport top, so
+     this slice lines up seamlessly with the fixed page wallpaper, on every device. */
+  background-size: 125vw 125vw;
+  background-position: center calc(50vh - 62.5vw);
+  opacity: 0.18; }
 /* Divider: a soft keyline that fades to nothing at both edges, so the bar
    never reads as a hard rectangular panel over the topo wallpaper. It is
    invisible at the top of the page and eases in gently only once the nav
@@ -339,7 +347,7 @@ img { max-width: 100%; }
    never cross imagery or controls; over text they stay faint. */
 .rs-site-topo { position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: url("assets/topo-field.svg?t=2") center center / 125% auto no-repeat;
-  opacity: 0.15; animation: rs-topo-fade 2s var(--ease-out); }
+  opacity: 0.18; animation: rs-topo-fade 2s var(--ease-out); }
 /* The project pages without a video hero (Banks, Village Commons) would
    otherwise paint the body's cream straight over the fixed topo, leaving a
    blank band where no opaque content sits. Carry the cream on the canvas
@@ -347,7 +355,16 @@ img { max-width: 100%; }
 html:has(body.bp) { background: var(--bg); }
 body.bp { background: transparent; }
 /* A touch more restraint on phones, especially around the denser mobile type. */
-@media (max-width: 640px) { .rs-site-topo { opacity: 0.10; } }
+@media (max-width: 640px) { .rs-site-topo { opacity: 0.15; } .rs-header::before { opacity: 0.15; } }
+/* Portrait phones/tablets are taller than they are wide, so the width-based
+   125% square left blank bands at the very top (under the nav) and bottom. Drive
+   the size from the viewport HEIGHT instead so the wallpaper fills edge to edge,
+   and re-anchor the header's matching crop (-12.5vh = the site-topo's top offset
+   when a 125vh-square image is centred in the viewport). */
+@media (max-width: 860px) and (orientation: portrait) {
+  .rs-site-topo { background-size: auto 125vh; }
+  .rs-header::before { background-size: auto 125vh; background-position: center -12.5vh; }
+}
 @media (prefers-reduced-motion: reduce) { .rs-site-topo { animation: none; } }
 /* Contact: a hair quieter than the rest, as a gentle cream haze that dissolves
    into the surrounding wallpaper at the edges — no patch, still continuous. */
